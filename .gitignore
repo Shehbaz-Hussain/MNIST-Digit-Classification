@@ -1,0 +1,17 @@
+﻿# Virtual environments
+.venv/
+venv/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# TensorFlow logs
+logs/
+
+# Operating system files
+.DS_Store
+Thumbs.db
