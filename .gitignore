@@ -1,17 +1,24 @@
-﻿# Virtual environments
+﻿
+# Virtual environments
 .venv/
 venv/
 
 # Python cache files
 __pycache__/
 *.py[cod]
+.pytest_cache/
+
+# Downloaded datasets
+data/MNIST/
+
+# Training and application logs
+logs/
+*.log
 
 # Jupyter Notebook
 .ipynb_checkpoints/
 
-# TensorFlow logs
-logs/
-
 # Operating system files
 .DS_Store
 Thumbs.db
+desktop.ini

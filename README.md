@@ -1,84 +1,119 @@
 # MNIST Handwritten Digit Classification
 
-A deep learning project that classifies handwritten digits (0-9) using the MNIST dataset and a feedforward neural network built with TensorFlow and Keras.
+A PyTorch-based Artificial Neural Network (ANN) project for classifying handwritten digits (0–9) using the MNIST dataset.
+
+This project implements a feedforward neural network, covering dataset loading, preprocessing, model training, validation, evaluation, visualization, and single-image inference.
 
 ## Project Overview
 
-The MNIST dataset contains 70,000 grayscale images of handwritten digits. Each image has a resolution of 28 x 28 pixels.
+The MNIST dataset contains 70,000 grayscale images of handwritten digits. Each image has a resolution of 28 × 28 pixels.
 
-This project implements an Artificial Neural Network (ANN) to recognize handwritten digits through supervised learning.
+The dataset is organized into:
 
-The dataset is divided into:
-- **Training set:** 60,000 images
-- **Testing set:** 10,000 images
+- **Training dataset:** 60,000 images, split into 54,000 training and 6,000 validation samples.
+- **Testing dataset:** 10,000 images.
+
+The model learns to classify each image into one of ten digit classes (0–9).
 
 ## Technologies Used
 
 - Python 3.13+
-- TensorFlow
-- Keras
+- PyTorch
+- Torchvision
 - NumPy
 - Matplotlib
 
 ## Model Architecture
 
-The model uses a Sequential neural network with the following layers:
+The project uses a feedforward Artificial Neural Network implemented with `torch.nn.Sequential`.
 
 | Layer | Configuration |
 |---|---|
-| Input | 28 x 28 pixels |
-| Flatten | Converts the image into a 1D vector |
-| Dense | 128 neurons, ReLU activation |
-| Output | 10 neurons, Softmax activation |
+| Input | 28 × 28 grayscale image |
+| Flatten | Converts image into a 784-dimensional vector |
+| Fully Connected | 128 neurons |
+| Activation | ReLU |
+| Output | 10 neurons (raw class logits) |
 
 **Total trainable parameters:** 101,770
 
+The output layer produces raw logits. PyTorch's `CrossEntropyLoss` internally applies the operations needed to calculate multiclass classification loss.
+
 ## Data Preprocessing
 
-The following preprocessing steps are performed:
+The preprocessing pipeline uses Torchvision transforms:
 
-1. Load the MNIST dataset using Keras.
-2. Separate training and testing datasets.
-3. Normalize pixel values from the range 0-255 to 0–1.
-4. Use integer labels representing digits from 0 to 9.
+1. Load the MNIST dataset.
+2. Convert images into PyTorch tensors using `ToTensor()`.
+3. Normalize images using the MNIST mean (0.1307) and standard deviation (0.3081).
+4. Split the original training dataset into training and validation subsets.
+5. Load data in batches using PyTorch `DataLoader`.
 
 ## Model Training
 
-The model is compiled using:
+| Configuration | Value |
+|---|---|
+| Optimizer | Adam |
+| Loss Function | Cross Entropy Loss |
+| Evaluation Metric | Accuracy |
+| Epochs | 5 |
+| Batch Size | 32 |
+| Learning Rate | 0.001 |
+| Random Seed | 42 |
 
-- **Optimizer:** Adam
-- **Loss Function:** Sparse Categorical Crossentropy
-- **Evaluation Metric:** Accuracy
-- **Epochs:** 5
-- **Batch Size:** 32
-- **Validation Split:** 10%
+The model is trained using backpropagation and gradient-based optimization. The checkpoint with the best validation accuracy is saved in `checkpoints/best_model.pth`.
 
-## Results
+## Experimental Results
 
-The model achieved the following results during the recorded execution:
+The following results were obtained from the completed training and evaluation run:
 
 | Metric | Result |
 |---|---:|
-| Training Accuracy | 98.74% |
-| Validation Accuracy | 97.52% |
-| Test Accuracy | 97.32% |
-| Test Loss | 0.0898 |
+| Final Training Accuracy | 98.63% |
+| Best Validation Accuracy | 97.38% |
+| Test Accuracy | 97.31% |
+| Test Loss | 0.0882 |
 
-The training and validation accuracy/loss curves are saved in `training_results.png`.
+The final test accuracy was measured using the independent 10,000-image MNIST test dataset.
+
+## Training Visualization
+
+Training and validation loss and accuracy curves are generated using Matplotlib.
+
+**Graph location:** `outputs/graphs/training_results.png`
 
 ## Project Structure
 
 ```text
 MNIST-Digit-Classification/
-|
-|-- main.py
-|-- requirements.txt
-|-- README.md
-|-- training_results.png
-|-- .gitignore
-|-- .vscode/
+│
+├── src/
+│   ├── __init__.py
+│   ├── data_loader.py
+│   ├── model.py
+│   ├── train.py
+│   ├── evaluate.py
+│   ├── visualize.py
+│   └── predict.py
+│
+├── checkpoints/
+│   └── best_model.pth
+│
+├── outputs/
+│   ├── graphs/
+│   │   └── training_results.png
+│   └── training_history.json
+│
+├── data/
+│   └── MNIST/                 # Downloaded dataset (not tracked)
+│
+├── main.py
+├── requirements.txt
+├── README.md
+└── .gitignore
 ```
-The `.venv/` directory contains the local virtual environment and should not be included in version control or the submission ZIP.
+
+The `.venv/` directory contains the local Python virtual environment and is excluded from version control.
 
 ## Installation and Setup
 
@@ -105,26 +140,49 @@ python -m venv .venv
 
 ### 4. Install Dependencies
 
+For a CPU-only Windows environment, install PyTorch and Torchvision using the official CPU package index:
+
+```powershell
+python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+```
+
+Install the remaining dependencies:
+
+```powershell
+python -m pip install numpy matplotlib
+```
+
+Alternatively, install the listed dependencies using:
+
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-### 5. Run the Project
+### 5. Run the Complete Project
 
 ```bash
 python main.py
 ```
 
-The program downloads the MNIST dataset if it is not already available, trains the neural network, evaluates its performance, and generates the training visualization.
+The main program executes the following stages:
 
-## Output
+1. Model training.
+2. Test dataset evaluation.
+3. Training visualization.
+4. Single-image digit prediction.
 
-After successful execution, the project generates:
+The MNIST dataset is downloaded automatically if it is not already available.
 
-- Training and validation accuracy measurements.
-- Training and validation loss measurements.
-- Final test accuracy and loss.
-- `training_results.png` containing the learning curves.
+## Run Individual Modules
+
+Each component can also be executed independently:
+
+```bash
+python -m src.train
+python -m src.evaluate
+python -m src.visualize
+python -m src.predict
+```
 
 ## Learning Outcomes
 
@@ -133,19 +191,25 @@ This project demonstrates practical implementation of:
 - Artificial Neural Networks
 - Supervised Learning
 - Image Classification
-- Neural Network Architecture
-- Data Normalization
-- Model Training and Evaluation
-- TensorFlow and Keras
+- Dataset Loading and Preprocessing
+- Tensor Normalization
+- Forward Propagation
+- Backpropagation
+- Gradient-Based Optimization
+- Model Validation and Evaluation
+- Model Checkpointing
+- Single-Image Inference
+- Training Performance Visualization
+- PyTorch Modular Project Development
 
 ## Author
 
 **Shehbaz Hussain**
 
-AI Undergraduate Student
+Artificial Intelligence Undergraduate Student
 
 GitHub: [Shehbaz-Hussain](https://github.com/Shehbaz-Hussain)
 
 ---
 
-*This project was developed as part of an Artificial Neural Networks academic assignment.*
+*This project was developed as part of an Artificial Neural Networks academic assignment. It implements the equivalent classification workflow using PyTorch rather than the TensorFlow/Keras framework specified in the original assignment.*
