@@ -81,6 +81,7 @@ The final test accuracy was measured using the independent 10,000-image MNIST te
 Training and validation loss and accuracy curves are generated using Matplotlib.
 
 **Graph location:** `outputs/graphs/training_results.png`
+![Training Results](outputs/graphs/training_results.png)
 
 ## Project Structure
 
